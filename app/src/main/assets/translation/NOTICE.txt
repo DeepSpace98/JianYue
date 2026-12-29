@@ -1,0 +1,22 @@
+Firefox Translations · English to Simplified Chinese
+
+This directory includes unmodified model data and the Bergamot engine distributed
+under the Mozilla Public License 2.0. See MPL-2.0.txt in this directory.
+The original model weights and vocabularies are provided here, decompressed.
+
+Bergamot Translator v0.6.0, Mozilla and the Bergamot contributors
+Source and build scripts
+https://github.com/mozilla/translations/tree/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference
+JavaScript bindings, modified to use globalThis under Android strict mode
+https://github.com/mozilla-firefox/firefox/blob/FIREFOX_145_0_RELEASE/toolkit/components/translations/bergamot-translator/bergamot-translator.js
+WebAssembly binary
+https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-wasm-v2/a76f9efe-b185-4a7f-9c3b-5f5d216d12e6.zst
+
+Firefox Translations en → zh-Hans, base-memory v3.0, Mozilla contributors
+Training pipeline and model information
+https://github.com/mozilla/translations
+Original model, lexical shortlist, source and target vocabularies
+https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/321191b6-2c42-4bca-84ec-b7b074b67bd6.zst
+https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/900beaed-2dba-4a88-ad7c-852ec9e73f6a.zst
+https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/83278466-fec4-4944-a99d-c2372fa9de88.zst
+https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/84236654-1b66-42fc-9ba2-74c37f27e5eb.zst

@@ -1,0 +1,217 @@
+[
+  {
+    "name": "中国日报 · 时政",
+    "url": "https://plink.anyfeeder.com/chinadaily/china",
+    "category": "要闻"
+  },
+  {
+    "name": "光明日报",
+    "url": "https://plink.anyfeeder.com/guangmingribao",
+    "category": "要闻"
+  },
+  {
+    "name": "人民日报",
+    "url": "https://plink.anyfeeder.com/people-daily",
+    "category": "要闻"
+  },
+  {
+    "name": "新京报",
+    "url": "https://plink.anyfeeder.com/bjnews",
+    "category": "要闻"
+  },
+  {
+    "name": "人民网",
+    "url": "https://plink.anyfeeder.com/people",
+    "category": "要闻"
+  },
+  {
+    "name": "人民网 · 国内",
+    "url": "https://plink.anyfeeder.com/people/politics",
+    "category": "要闻"
+  },
+  {
+    "name": "界面新闻",
+    "url": "https://plink.anyfeeder.com/jiemian/news",
+    "category": "要闻"
+  },
+  {
+    "name": "联合早报 · 中港台",
+    "url": "https://plink.anyfeeder.com/zaobao/realtime/china",
+    "category": "国际"
+  },
+  {
+    "name": "联合早报 · 国际",
+    "url": "https://plink.anyfeeder.com/zaobao/realtime/world",
+    "category": "国际"
+  },
+  {
+    "name": "BBC 中文",
+    "url": "https://plink.anyfeeder.com/bbc/cn",
+    "category": "国际"
+  },
+  {
+    "name": "澳大利亚广播公司",
+    "url": "https://plink.anyfeeder.com/abc/cn",
+    "category": "国际"
+  },
+  {
+    "name": "SBS 中文",
+    "url": "https://plink.anyfeeder.com/sbs/chinese",
+    "category": "国际"
+  },
+  {
+    "name": "人民网 · 国际",
+    "url": "https://plink.anyfeeder.com/people/world",
+    "category": "国际"
+  },
+  {
+    "name": "中国日报 · 国际",
+    "url": "https://plink.anyfeeder.com/chinadaily/world",
+    "category": "国际"
+  },
+  {
+    "name": "端传媒",
+    "url": "https://plink.anyfeeder.com/initium/latest",
+    "category": "深度"
+  },
+  {
+    "name": "端传媒 · 深度",
+    "url": "https://plink.anyfeeder.com/initium/feature",
+    "category": "深度"
+  },
+  {
+    "name": "南方周末 · 推荐",
+    "url": "https://plink.anyfeeder.com/infzm/recommends",
+    "category": "深度"
+  },
+  {
+    "name": "财富中文网",
+    "url": "https://plink.anyfeeder.com/fortunechina",
+    "category": "财经"
+  },
+  {
+    "name": "中国日报 · 财经",
+    "url": "https://plink.anyfeeder.com/chinadaily/caijing",
+    "category": "财经"
+  },
+  {
+    "name": "华尔街日报中文网",
+    "url": "https://cn.wsj.com/zh-hans/rss",
+    "category": "财经"
+  },
+  {
+    "name": "经济观察网",
+    "url": "https://plink.anyfeeder.com/eeo",
+    "category": "财经"
+  },
+  {
+    "name": "界面新闻 · 商业",
+    "url": "https://plink.anyfeeder.com/jiemian/business",
+    "category": "财经"
+  },
+  {
+    "name": "经济日报",
+    "url": "https://plink.anyfeeder.com/jingjiribao",
+    "category": "财经"
+  },
+  {
+    "name": "界面新闻 · 财经",
+    "url": "https://plink.anyfeeder.com/jiemian/finance",
+    "category": "财经"
+  },
+  {
+    "name": "少数派",
+    "url": "https://sspai.com/feed",
+    "category": "科技"
+  },
+  {
+    "name": "爱范儿",
+    "url": "https://www.ifanr.com/feed",
+    "category": "科技"
+  },
+  {
+    "name": "Solidot",
+    "url": "https://www.solidot.org/index.rss",
+    "category": "科技"
+  },
+  {
+    "name": "IT之家",
+    "url": "https://www.ithome.com/rss/",
+    "category": "科技"
+  },
+  {
+    "name": "麻省理工科技评论中文网 · 本周热榜",
+    "url": "https://plink.anyfeeder.com/mittrchina/hot",
+    "category": "科技"
+  },
+  {
+    "name": "雷峰网",
+    "url": "https://plink.anyfeeder.com/leiphone",
+    "category": "科技"
+  },
+  {
+    "name": "美团技术团队",
+    "url": "https://tech.meituan.com/feed",
+    "category": "技术"
+  },
+  {
+    "name": "有赞技术团队",
+    "url": "https://tech.youzan.com/rss/",
+    "category": "技术"
+  },
+  {
+    "name": "CSS-Tricks",
+    "url": "https://css-tricks.com/feed/",
+    "category": "技术"
+  },
+  {
+    "name": "360 核心安全技术博客",
+    "url": "https://blogs.360.net/rss.html",
+    "category": "技术"
+  },
+  {
+    "name": "InfoQ · 推荐",
+    "url": "https://plink.anyfeeder.com/infoq/recommend",
+    "category": "技术"
+  },
+  {
+    "name": "web.dev",
+    "url": "https://web.dev/feed.xml",
+    "category": "技术"
+  },
+  {
+    "name": "开源中国 · 资讯",
+    "url": "https://www.oschina.net/news/rss",
+    "category": "技术"
+  },
+  {
+    "name": "开源中国 · 软件更新",
+    "url": "https://www.oschina.net/project/rss",
+    "category": "技术"
+  },
+  {
+    "name": "果壳 · 科学人",
+    "url": "https://plink.anyfeeder.com/guokr/scientific",
+    "category": "科学"
+  },
+  {
+    "name": "iDaily 每日环球视野",
+    "url": "https://plink.anyfeeder.com/idaily/today",
+    "category": "影像"
+  },
+  {
+    "name": "中国日报 · 双语新闻",
+    "url": "https://plink.anyfeeder.com/chinadaily/dual",
+    "category": "语言"
+  },
+  {
+    "name": "人民网 · 英语新闻",
+    "url": "https://plink.anyfeeder.com/people/english",
+    "category": "语言"
+  },
+  {
+    "name": "BBC 英语教学",
+    "url": "https://plink.anyfeeder.com/bbc/learningenglish",
+    "category": "语言"
+  }
+]
