@@ -11,16 +11,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.newsapp.BuildConfig
 import com.example.newsapp.data.*
 import com.example.newsapp.ui.*
 import kotlinx.coroutines.CancellationException
@@ -50,7 +53,22 @@ fun SettingsScreen(vm: MainViewModel, back: () -> Unit, open: (Page) -> Unit) {
                     vm.perform("已恢复显示") { vm.settings.dismiss(null) }
                 }
             }
-            Section("简阅 2.1.1")
+            Section("简阅 ${BuildConfig.VERSION_NAME}")
+            if (vm.updates.supported) {
+                val automatic by vm.settings.autoUpdates.collectAsState(initial = true)
+                MenuRow(Icons.Outlined.SystemUpdate, "检查更新", if (vm.updates.checking) "检查中…" else null) {
+                    vm.updates.check(userRequested = true)
+                }
+                Rule()
+                ToggleRow("自动检查更新", automatic) { enabled ->
+                    vm.perform { vm.settings.setAutoUpdates(enabled) }
+                }
+                Rule()
+            }
+            val context = LocalContext.current
+            MenuRow(Icons.AutoMirrored.Outlined.OpenInNew, "GitHub 发布页") {
+                if (!openReleasePage(context)) vm.notify("请先安装浏览器")
+            }
             Text("文章和图片归原作者所有。阅读记录保存在本机，可通过 WebDAV 同步。",
                 Modifier.padding(horizontal = gutter, vertical = 6.dp), fontSize = 14.sp, lineHeight = 23.sp, color = muted)
         }

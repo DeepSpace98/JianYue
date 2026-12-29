@@ -1,5 +1,6 @@
 package com.example.newsapp.data
 
+import com.example.newsapp.BuildConfig
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -61,7 +62,7 @@ class RssRepository {
     private suspend fun fetch(source: RssSource): FeedResult {
         return try {
             val url = source.url.webUrl() ?: return FeedResult(source, emptyList(), "地址无效")
-            val request = Request.Builder().url(url).header("User-Agent", "JianYue/2.1.1 (Android; RSS)")
+            val request = Request.Builder().url(url).header("User-Agent", "JianYue/${BuildConfig.VERSION_NAME} (Android; RSS)")
                 .header("Cache-Control", "no-cache")
                 .header("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml, */*")
                 .build()

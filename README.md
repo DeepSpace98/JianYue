@@ -2,6 +2,14 @@
 
 简阅是一款面向 Android 9 及以上设备的中文 RSS / Atom 阅读器。单列新闻流按发布时间和已读状态整理报道，正文支持图文、视频和离线英译中。客户端采用 Kotlin 和 Jetpack Compose 开发。
 
+## 安装与更新
+
+在 [GitHub Releases](https://github.com/DeepSpace98/JianYue/releases/latest) 下载最新版的 `JianYue-版本号.apk`。已安装 2.0 至 2.1.1 独立版的用户，首次请手动覆盖安装。
+
+从 2.2.0 起，独立版启动或回到前台时会在后台检查最新正式版。检查成功后 12 小时内跳过自动检查，失败后 15 分钟再试。点「头像 → 设置 → 检查更新」可随时手动检查，也可在同一页面关闭自动检查。
+
+应用仅在点「下载更新」后获取 APK，校验文件大小、SHA-256、包名、版本和签名。首次点「安装更新」时，按系统提示允许简阅安装应用，返回后确认更新。检查版本会请求 GitHub 的公开发布信息，遇到限流时读取同一 Release 的 `update.json`。
+
 ## 从订阅到阅读
 
 - **选择来源**　首次打开会载入 9 个默认订阅。点左上角头像进入「订阅」，可浏览精选、搜索公开来源、手动添加地址或导入和导出 OPML。长按新闻可以移除对应来源，保存过的文章仍可从书架打开。
@@ -53,6 +61,8 @@ AI 服务为可选功能。在「设置 → AI 模型」填写兼容接口的 HT
 ```
 
 Windows 下将 `./gradlew` 换成 `.\gradlew.bat`。该构建启用 R8 和资源压缩，应用 ID 为 `com.example.newsapp.v2`。生成的 `app/build/outputs/apk/release/app-release-unsigned.apk` 需要使用自己的签名密钥签名后安装。覆盖安装需使用相同的应用 ID 和签名证书。
+
+发布独立版时递增 `versionCode` 和 `versionName`。正式版标签使用 `v主版本.次版本.修订号`，安装包使用 `JianYue-主版本.次版本.修订号.apk`。上传签名 APK 后，将 GitHub 发布信息的 `tag_name`、`draft`、`prerelease`、`body` 和 `assets` 写入同一发布版本的 `update.json`。正式版清单的两个布尔值均为 `false`，安装包条目包含 `name`、`state`、`size` 和 `digest`。
 
 ## 许可证
 

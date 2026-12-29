@@ -50,6 +50,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val sync = SyncService()
     private val messages = Channel<String>(Channel.BUFFERED)
     val notices = messages.receiveAsFlow()
+    internal val updates = UpdateController(app, settings, viewModelScope, ::notify)
     val subscriptions = settings.subscriptions.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val prefs = settings.readingPrefs.stateIn(viewModelScope, SharingStarted.Eagerly, ReadingPrefs())
     val library = settings.library.stateIn(viewModelScope, SharingStarted.Eagerly, Library())

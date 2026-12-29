@@ -3,7 +3,9 @@ package com.example.newsapp.data
 import android.content.Context
 import android.util.AtomicFile
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.io.File
@@ -35,6 +37,10 @@ private val prefsKey = stringPreferencesKey("reading_prefs")
 private val alertsKey = stringPreferencesKey("notification_rule")
 private val alertHistoryKey = stringPreferencesKey("notification_history")
 private val dismissedKey = stringPreferencesKey("dismissed_news_ids")
+private val autoUpdatesKey = booleanPreferencesKey("check_app_updates")
+private val nextUpdateKey = longPreferencesKey("next_app_update_check")
+private const val CHECK_INTERVAL = 12 * 60 * 60 * 1000L
+private const val RETRY_INTERVAL = 15 * 60 * 1000L
 
 private inline fun <reified T> String?.decode(fallback: T): T =
     this?.let { runCatching { json.decodeFromString<T>(it) }.getOrNull() } ?: fallback
@@ -90,6 +96,23 @@ class SettingsRepository(private val context: Context) {
     val syncAccountFlow = read(accountKey, SyncAccountConfig())
         .map { it.copy(password = secrets.open(it.password)) }.flowOn(Dispatchers.IO)
     val readingPrefs = read(prefsKey, ReadingPrefs())
+    val autoUpdates = store.data.map { it[autoUpdatesKey] ?: true }.distinctUntilChanged()
+
+    suspend fun setAutoUpdates(enabled: Boolean) {
+        store.edit { it[autoUpdatesKey] = enabled }
+    }
+
+    suspend fun updateCheckDue(): Boolean {
+        val prefs = store.data.first()
+        val remaining = (prefs[nextUpdateKey] ?: 0L) - System.currentTimeMillis()
+        return prefs[autoUpdatesKey] != false && remaining !in 1L..CHECK_INTERVAL
+    }
+
+    suspend fun scheduleUpdateCheck(success: Boolean) {
+        val interval = if (success) CHECK_INTERVAL else RETRY_INTERVAL
+        store.edit { it[nextUpdateKey] = System.currentTimeMillis() + interval }
+    }
+
     val notificationRule = store.data.map {
         it[alertsKey] to it[stringPreferencesKey("notification_keywords")]
     }.distinctUntilChanged().map { (rule, legacy) ->

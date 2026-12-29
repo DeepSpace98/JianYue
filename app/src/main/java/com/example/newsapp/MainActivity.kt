@@ -55,6 +55,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        vm.updates.check()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         target = intent.getStringExtra("target_news_id")
@@ -146,6 +151,7 @@ private fun ReaderApp(vm: MainViewModel, target: String?, consumed: () -> Unit) 
                 }
             }
             SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+            UpdateDialog(vm.updates)
         }
     }
 }
