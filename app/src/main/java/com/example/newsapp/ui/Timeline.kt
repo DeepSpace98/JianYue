@@ -6,6 +6,7 @@ import com.example.newsapp.data.RssSource
 import com.example.newsapp.data.archiveSnapshot
 import com.example.newsapp.data.mergeNews
 import com.example.newsapp.data.newStoryIds
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -46,6 +47,7 @@ internal class TimelineRefresher(
     val timeline = current.asStateFlow()
     private var active = emptyList<RssSource>()
     private var request: Job? = null
+    private var currentDay = LocalDate.now()
 
     fun setSources(sources: List<RssSource>, before: Timeline = current.value) {
         active = sources
@@ -57,6 +59,14 @@ internal class TimelineRefresher(
     fun refresh(read: Set<String>) {
         if (active.isEmpty() || current.value.refresh == RefreshMode.Manual) return
         start(current.value, RefreshMode.Manual, read)
+    }
+
+    fun checkDay(today: LocalDate, read: Set<String>) {
+        if (today == currentDay) return
+        currentDay = today
+        if (active.isNotEmpty() && current.value.refresh == RefreshMode.Idle) {
+            start(current.value, RefreshMode.Automatic, read)
+        }
     }
 
     private fun start(before: Timeline, mode: RefreshMode, read: Set<String>) {

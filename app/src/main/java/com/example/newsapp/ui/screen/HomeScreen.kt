@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -47,9 +48,8 @@ import com.example.newsapp.Layer
 import com.example.newsapp.R
 import com.example.newsapp.data.*
 import com.example.newsapp.ui.*
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlinx.coroutines.launch
 
 enum class Destination { Search, Sources, Saved, Settings }
@@ -68,22 +68,22 @@ fun HomeScreen(
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val clock = rememberNewsTime()
-    val zone = ZoneId.systemDefault()
-    val today = Instant.ofEpochMilli(clock).atZone(zone).toLocalDate()
+    // A feed can arrive between clock ticks, including just after midnight.
+    val now = remember(clock, timeline.items) { ZonedDateTime.now() }
+    val today = now.toLocalDate()
+    LaunchedEffect(today) { vm.checkDay(today) }
     val categories = remember(subscriptions) {
         val names = subscriptions?.enabled.orEmpty().map { it.category }.filter { it.isNotBlank() }
         (listOf("全部") + names).distinct()
     }
     val active = category.takeIf { it in categories } ?: "全部"
-    val feed = remember(timeline.items, library.dismissed, active, today, zone) {
-        val hidden = library.dismissed.filter {
-            Instant.ofEpochMilli(it.dismissedAt).atZone(zone).toLocalDate() == today
-        }.mapTo(mutableSetOf()) { it.newsId }
-        timeline.items.filter { it.id !in hidden && (active == "全部" || it.category == active) }
+    val edition = remember(timeline.items, library.dismissed, active, day, now) {
+        val feed = if (active == "全部") timeline.items else timeline.items.filter { it.category == active }
+        homeEdition(feed, now, day, library.dismissed)
     }
-    val editions = remember(feed, today, zone) { editionDays(feed, today, zone) }
-    val selected = day?.let { editions[it].orEmpty() } ?: feed
-    var offered by rememberSaveable(day, active) { mutableStateOf(listOf<String>()) }
+    val selected = edition.items
+    val displayDate = edition.date ?: today
+    var offered by rememberSaveable(day, active, displayDate) { mutableStateOf(listOf<String>()) }
     var pending by rememberSaveable(day, active) { mutableStateOf<List<String>?>(null) }
     val refreshing = timeline.refresh == RefreshMode.Manual
     val idle = timeline.refresh == RefreshMode.Idle
@@ -91,12 +91,12 @@ fun HomeScreen(
         pending?.let { rotateOffers(offered, it) } ?: offered
     } else offered
     val queue = remember(selected, active, day, timeline.readAtRefresh, timeline.arrivals, rotation, prefs.showThumbnails) {
-        // Editions include everything published that day, even stories already read.
+        // Manual archive browsing includes stories already read.
         readingQueue(selected, if (day == null) timeline.readAtRefresh else emptySet(),
             if (day == null) timeline.arrivals else emptySet(), rotation, prefs.showThumbnails, mixSources = active == "全部")
     }
-    val state = key(day, active) { rememberLazyListState() }
-    var hideBar by rememberSaveable(day, active) { mutableStateOf(false) }
+    val state = rememberSaveable(day, active, displayDate, saver = LazyListState.Saver) { LazyListState() }
+    var hideBar by rememberSaveable(day, active, displayDate) { mutableStateOf(false) }
     val scroll = remember(state) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
@@ -179,7 +179,13 @@ fun HomeScreen(
                 val distance = if (state.firstVisibleItemIndex == 0) state.firstVisibleItemScrollOffset.toFloat() else size.height
                 translationY = -minOf(distance, size.height * hidden)
             }.background(paper)) {
-                Masthead(day ?: today, active, day != null, reset, backToTop,
+                val notice = when {
+                    day != null || selected.isEmpty() -> null
+                    edition.date == null -> "来源未标注日期"
+                    displayDate != today -> "今日暂无新闻"
+                    else -> null
+                }
+                Masthead(displayDate, active, day != null, notice, reset, backToTop,
                     menu = { scope.launch { drawer.open() } }, calendar = { archive = true })
                 if (refreshing && pending != null) {
                     val total = subscriptions?.enabled.orEmpty().size.coerceAtLeast(1)
@@ -199,7 +205,7 @@ fun HomeScreen(
         PullToRefreshBox(isRefreshing = refreshing && pending != null,
             onRefresh = pull, modifier = Modifier.fillMaxSize().nestedScroll(scroll)) {
             if (selected.isNotEmpty()) {
-                key(day, active) {
+                key(day, active, displayDate) {
                     StoryList(vm, queue.unread, library, state, clock, queue.covers, queue.read, header)
                 }
             } else {
@@ -211,19 +217,21 @@ fun HomeScreen(
                         !idle -> LoadingNews()
                         subscriptions?.enabled.isNullOrEmpty() -> Empty(Icons.Rounded.RssFeed, "选择你想读的来源",
                             "订阅后，最新文章会出现在这里", "去订阅", { navigate(Destination.Sources) })
+                        edition.allHidden -> Empty(Icons.Rounded.DoneAll, "这里的新闻都已隐藏",
+                            "明天会自动恢复", "恢复显示", { vm.perform { vm.settings.dismiss(null) } })
                         day != null || active != "全部" -> Empty(Icons.AutoMirrored.Rounded.EventNote, "这里暂无新闻",
                             "试试其他日期或分类", "回到最新", reset)
                         timeline.items.isEmpty() -> Empty(Icons.Rounded.CloudOff, "暂时无法加载新闻",
                             "请检查网络或订阅源后重试", "重新加载", pull)
-                        else -> Empty(Icons.Rounded.DoneAll, "这里的新闻都已隐藏",
-                            "明天会自动恢复", "恢复显示", { vm.perform { vm.settings.dismiss(null) } })
+                        else -> Empty(Icons.AutoMirrored.Rounded.EventNote, "今天暂无新闻",
+                            "稍后再试试", "重新加载", pull)
                     }
                 }
             }
         }
         if (archive) {
             Layer {
-                ArchiveScreen(editions, day ?: today, today, prefs.showThumbnails,
+                ArchiveScreen(edition.archive, displayDate, today, prefs.showThumbnails,
                     choose = { day = it; archive = false }, close = { archive = false })
             }
         }
@@ -233,7 +241,7 @@ fun HomeScreen(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Masthead(
-    date: LocalDate, category: String, filtered: Boolean, reset: () -> Unit,
+    date: LocalDate, category: String, filtered: Boolean, notice: String?, reset: () -> Unit,
     backToTop: () -> Unit, menu: () -> Unit, calendar: () -> Unit
 ) {
     val returnToTop by rememberUpdatedState(backToTop)
@@ -251,6 +259,9 @@ private fun Masthead(
                     Icon(Icons.Rounded.Close, "清除筛选", Modifier.padding(start = 4.dp).size(15.dp), accent)
                 }
             }
+        }
+        if (notice != null) {
+            Text(notice, Modifier.padding(top = 12.dp), fontSize = 13.sp, color = muted)
         }
         Box(Modifier.combinedClickable(role = Role.Button, onClickLabel = "浏览往期",
             onClick = calendar, onDoubleClick = backToTop)

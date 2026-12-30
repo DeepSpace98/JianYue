@@ -94,6 +94,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refresh() = refresher.refresh(library.value.read)
 
+    fun checkDay(today: LocalDate) = refresher.checkDay(today, library.value.read)
+
     private fun saveRefresh(previous: List<NewsItem>, updated: Timeline) = perform {
         try {
             cacheWrite.withLock { settings.saveCache(updated.items) }

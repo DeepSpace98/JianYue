@@ -4,6 +4,7 @@ import com.example.newsapp.data.FeedResult
 import com.example.newsapp.data.NewsItem
 import com.example.newsapp.data.RssSource
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
@@ -26,6 +27,27 @@ class TimelineTest {
 
     private suspend fun TimelineRefresher.finished() = withTimeout(3_000) {
         timeline.first { it.refresh == RefreshMode.Idle }
+    }
+
+    @Test fun newDayTriggersOneBackgroundRefreshAndRespectsAManualPull() = runBlocking {
+        var requests = 0
+        val loader = TimelineRefresher(this, fetch = { _, _ ->
+            requests++
+            flowOf(FeedResult(fast, listOf(fresh)))
+        }, onSuccess = { _, _ -> })
+        val tomorrow = LocalDate.now().plusDays(1)
+        loader.setSources(listOf(fast), initial)
+        loader.finished()
+        loader.checkDay(tomorrow, setOf(fresh.id))
+        assertEquals(RefreshMode.Automatic, loader.timeline.value.refresh)
+        assertEquals(setOf(fresh.id), loader.finished().readAtRefresh)
+        loader.checkDay(tomorrow, emptySet())
+        assertEquals(RefreshMode.Idle, loader.timeline.value.refresh)
+        loader.refresh(emptySet())
+        loader.checkDay(tomorrow.plusDays(1), emptySet())
+        assertEquals(RefreshMode.Manual, loader.timeline.value.refresh)
+        loader.finished()
+        assertEquals(3, requests)
     }
 
     @Test fun pullReplacesStartupWithoutWaitingForOldWorkOrQueuingDuplicateRequests() = runBlocking {

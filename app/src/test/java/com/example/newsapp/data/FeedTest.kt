@@ -7,6 +7,7 @@ import okhttp3.mockwebserver.RecordedRequest
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.toList
 import org.junit.Assert.*
@@ -159,6 +160,59 @@ class FeedTest {
         assertEquals(listOf(after), editions[day])
         assertEquals(listOf(before), editions[day.minusDays(1)])
         assertEquals(1, editionDays(listOf(before, after), day, ZoneId.of("UTC")).size)
+    }
+
+    @Test fun homeSwitchesFromLatestPastDayToTodaysFirstStoryAndKeepsTheArchive() {
+        val now = ZonedDateTime.parse("2027-01-01T00:01:00+08:00[Asia/Shanghai]")
+        val today = now.toLocalDate()
+        val original = FeedParser.parse(xml, source).single()
+        val midnight = today.atStartOfDay(now.zone).toInstant().toEpochMilli()
+        val yesterday = original.copy(id = "yesterday", publishTime = midnight - 1)
+        val first = original.copy(id = "today", publishTime = midnight)
+        val unknown = original.copy(id = "undated", publishTime = 0)
+        val later = original.copy(id = "later", publishTime = midnight + 120_000)
+        val cache = listOf(original, unknown, later, yesterday)
+        val fallback = homeEdition(cache, now, null, emptyList())
+        assertEquals(today.minusDays(1), fallback.date)
+        assertEquals(listOf(yesterday), fallback.items)
+
+        val updated = cache + first
+        val live = homeEdition(updated, now, null, emptyList())
+        assertEquals(today, live.date)
+        assertEquals(listOf(first), live.items)
+        assertEquals(listOf(yesterday), live.archive[today.minusDays(1)])
+        assertEquals(listOf(original), homeEdition(updated, now, today.minusDays(5), emptyList()).items)
+        assertTrue(homeEdition(updated, now, today.minusDays(2), emptyList()).items.isEmpty())
+        val utc = now.withZoneSameInstant(ZoneId.of("UTC"))
+        assertEquals(listOf(yesterday, first), homeEdition(updated, utc, null, emptyList()).items)
+    }
+
+    @Test fun readOrHiddenStoriesDoNotBringBackOlderUnreadHeadlines() {
+        val now = ZonedDateTime.parse("2026-12-27T20:00:00+08:00")
+        val story = FeedParser.parse(xml, source).single()
+        val old = story.copy(id = "old", publishTime = story.publishTime - 86_400_000)
+        val feed = listOf(story, old)
+        val visible = homeEdition(feed, now, null, emptyList())
+        val queue = readingQueue(visible.items, setOf(story.id), setOf(old.id), listOf(story.id),
+            showCovers = true, mixSources = true)
+        assertTrue(queue.covers.isEmpty() && queue.unread.isEmpty())
+        assertEquals(listOf(story), queue.read)
+
+        val hidden = listOf(DismissedNewsEntry(story.id, now.toInstant().toEpochMilli()))
+        val filtered = homeEdition(feed, now, null, hidden)
+        assertTrue(filtered.allHidden && filtered.items.isEmpty())
+        assertEquals(listOf(old), filtered.archive.values.flatten())
+        assertEquals(listOf(story), homeEdition(feed, now.plusDays(1), null, hidden).items)
+    }
+
+    @Test fun futureStoriesWaitForPublicationAndUndatedStoriesAreALastResort() {
+        val original = FeedParser.parse(xml, source).single()
+        val before = Instant.ofEpochMilli(original.publishTime - 1).atZone(ZoneId.of("UTC"))
+        val undated = original.copy(id = "undated", publishTime = 0)
+        val news = listOf(original, undated)
+        assertTrue(homeEdition(listOf(original), before, null, emptyList()).items.isEmpty())
+        assertEquals(listOf(undated), homeEdition(news, before, null, emptyList()).items)
+        assertEquals(listOf(original), homeEdition(news, before.plusSeconds(1), null, emptyList()).items)
     }
 
     @Test fun archiveKeepsOlderDaysWhenABusyFeedRollsOverAndPrefersUpdates() {

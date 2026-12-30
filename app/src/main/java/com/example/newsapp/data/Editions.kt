@@ -3,16 +3,45 @@ package com.example.newsapp.data
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZonedDateTime
 
 private fun NewsItem.dateIn(zone: ZoneId): LocalDate =
     Instant.ofEpochMilli(publishTime).atZone(zone).toLocalDate()
 
-/** Items without a valid publication date can still be read in the live feed. */
 fun editionDays(news: List<NewsItem>, today: LocalDate, zone: ZoneId): Map<LocalDate, List<NewsItem>> =
     news.filter { it.publishTime > 0 }
         .groupBy { it.dateIn(zone) }
         .filterKeys { !it.isAfter(today) }
         .toSortedMap(reverseOrder())
+
+internal data class HomeEdition(
+    val date: LocalDate?,
+    val items: List<NewsItem>,
+    val archive: Map<LocalDate, List<NewsItem>>,
+    val allHidden: Boolean
+)
+
+/** Pick the newest published day before applying hidden and read marks. */
+internal fun homeEdition(
+    news: List<NewsItem>, now: ZonedDateTime, requested: LocalDate?, dismissed: List<DismissedNewsEntry>
+): HomeEdition {
+    val today = now.toLocalDate()
+    val cutoff = now.toInstant().toEpochMilli()
+    val published = news.filter { it.publishTime <= cutoff }
+    val days = editionDays(published, today, now.zone)
+    val date = requested ?: days.keys.firstOrNull()
+    val hidden = dismissed.filter {
+        Instant.ofEpochMilli(it.dismissedAt).atZone(now.zone).toLocalDate() == today
+    }.mapTo(mutableSetOf()) { it.newsId }
+    val archive = if (hidden.isEmpty()) days else days
+        .mapValues { (_, stories) -> stories.filterNot { it.id in hidden } }
+        .filterValues { it.isNotEmpty() }
+
+    // When every source omits dates, keep those stories accessible outside the calendar.
+    val items = if (date == null) published.filterNot { it.id in hidden } else archive[date].orEmpty()
+    val hadStories = if (date == null) published.isNotEmpty() else date in days
+    return HomeEdition(date, items, archive, allHidden = hadStories && items.isEmpty())
+}
 
 /** Budget extra space per day so busy sources don't evict entire days. */
 fun archiveSnapshot(
